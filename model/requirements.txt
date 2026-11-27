@@ -1,0 +1,8 @@
+# Training and evaluation. Install torch and torchvision for your machine first (pytorch.org).
+torch>=2.5
+torchvision>=0.20
+opencv-python
+numpy
+onnx
+onnxruntime
+pytest

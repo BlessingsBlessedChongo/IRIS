@@ -1,0 +1,96 @@
+/*
+ * ISA-101 palette: neutral greys carry the screen; colour is spent only on alarms.
+ * "Daylight" is the default set; "Control room" is the dark set.
+ */
+:root {
+  color-scheme: light;
+  --bg: #e3e5e8;
+  --panel: #f2f3f4;
+  --panel-2: #e8eaec;
+  --well: #d6d9dd;
+  --line: #b4b9bf;
+  --line-strong: #7f8790;
+  --text: #1b1e21;
+  --text-2: #41484f;
+  --text-3: #575f67;
+
+  --p1: #b9261c;
+  --p1-ink: #ffffff;
+  --p2: #e08a1e;
+  --p2-ink: #1b1e21;
+  --p3: #e6cc3a;
+  --p3-ink: #1b1e21;
+  /* On the light grey the amber and yellow shapes need an outline to be seen at all. */
+  --mark-line: #1b1e21;
+  --mark-off: #8b929a;
+
+  --select: #25568f;
+  --select-bg: #d5dfec;
+  --run: #3a7447;
+  --focus: #25568f;
+  --frame: #101214;
+
+  --radius: 3px;
+  --font: 'IBM Plex Sans', system-ui, 'Segoe UI', Arial, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  --gap: 16px;
+  --touch: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #1d2125;
+    --panel: #262b30;
+    --panel-2: #2e343a;
+    --well: #171a1d;
+    --line: #414950;
+    --line-strong: #6a737c;
+    --text: #d5d9dd;
+    --text-2: #aeb5bc;
+    --text-3: #949da6;
+
+    --p1: #cf3830;
+    --p1-ink: #ffffff;
+    --p2: #e39a35;
+    --p2-ink: #16181b;
+    --p3: #e2cd4c;
+    --p3-ink: #16181b;
+    --mark-line: transparent;
+    --mark-off: #6a737c;
+
+    --select: #8fb3dd;
+    --select-bg: #2f3d4e;
+    --run: #86b592;
+    --focus: #8fb3dd;
+    --frame: #0c0d0f;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1d2125;
+  --panel: #262b30;
+  --panel-2: #2e343a;
+  --well: #171a1d;
+  --line: #414950;
+  --line-strong: #6a737c;
+  --text: #d5d9dd;
+  --text-2: #aeb5bc;
+  --text-3: #949da6;
+
+  --p1: #cf3830;
+  --p1-ink: #ffffff;
+  --p2: #e39a35;
+  --p2-ink: #16181b;
+  --p3: #e2cd4c;
+  --p3-ink: #16181b;
+  --mark-line: transparent;
+  --mark-off: #6a737c;
+
+  --select: #8fb3dd;
+  --select-bg: #2f3d4e;
+  --run: #86b592;
+  --focus: #8fb3dd;
+  --frame: #0c0d0f;
+}

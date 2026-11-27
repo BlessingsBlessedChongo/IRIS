@@ -1,0 +1,142 @@
+{
+ "note": "Held-back test pictures (CC BY 4.0).",
+ "samples": [
+  {
+   "file": "01.jpg",
+   "kind": "Test belt filmed from above",
+   "width": 512,
+   "height": 512,
+   "labelled": [
+    "hole"
+   ],
+   "labelsCover": [
+    "tear",
+    "hole",
+    "impact",
+    "joint"
+   ]
+  },
+  {
+   "file": "02.jpg",
+   "kind": "Test belt filmed from above",
+   "width": 512,
+   "height": 512,
+   "labelled": [
+    "hole",
+    "tear"
+   ],
+   "labelsCover": [
+    "tear",
+    "hole",
+    "impact",
+    "joint"
+   ]
+  },
+  {
+   "file": "03.jpg",
+   "kind": "Test belt filmed from above",
+   "width": 512,
+   "height": 512,
+   "labelled": [
+    "joint"
+   ],
+   "labelsCover": [
+    "tear",
+    "hole",
+    "impact",
+    "joint"
+   ]
+  },
+  {
+   "file": "04.jpg",
+   "kind": "Camera still or photograph",
+   "width": 640,
+   "height": 640,
+   "labelled": [
+    "tear"
+   ],
+   "labelsCover": [
+    "tear"
+   ]
+  },
+  {
+   "file": "05.jpg",
+   "kind": "Camera still or photograph",
+   "width": 640,
+   "height": 640,
+   "labelled": [
+    "tear"
+   ],
+   "labelsCover": [
+    "tear"
+   ]
+  },
+  {
+   "file": "06.jpg",
+   "kind": "Camera still or photograph",
+   "width": 640,
+   "height": 640,
+   "labelled": [
+    "tear"
+   ],
+   "labelsCover": [
+    "tear"
+   ]
+  },
+  {
+   "file": "07.jpg",
+   "kind": "Camera still or photograph",
+   "width": 640,
+   "height": 640,
+   "labelled": [],
+   "labelsCover": [
+    "tear"
+   ]
+  },
+  {
+   "file": "08.jpg",
+   "kind": "Hand-held photograph at a mine",
+   "width": 640,
+   "height": 640,
+   "labelled": [
+    "tear"
+   ],
+   "labelsCover": [
+    "tear",
+    "hole",
+    "impact",
+    "joint"
+   ]
+  },
+  {
+   "file": "09.jpg",
+   "kind": "Hand-held photograph at a mine",
+   "width": 640,
+   "height": 640,
+   "labelled": [
+    "tear"
+   ],
+   "labelsCover": [
+    "tear",
+    "hole",
+    "impact",
+    "joint"
+   ]
+  },
+  {
+   "file": "10.jpg",
+   "kind": "Hand-held photograph at a mine",
+   "width": 640,
+   "height": 640,
+   "labelled": [
+    "joint"
+   ],
+   "labelsCover": [
+    "tear",
+    "hole",
+    "impact",
+    "joint"
+   ]
+  }
+ ]
+}

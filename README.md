@@ -1,168 +1,148 @@
-# IRIS — Intelligent Rip & Integrity System
+# IRIS: conveyor belt damage monitoring
 
-Real-time conveyor belt rip and foreign-object detection using existing CCTV/IP cameras.
-Built for the Kansanshi conveyor-belt challenge.
+A camera watches a conveyor belt. When it sees a longitudinal tear, a hole or impact damage, the
+operator gets an alarm with the picture, the position on the belt and what to do. When a tear is
+confirmed, the belt is stopped through the PLC before the tear runs the length of the belt.
 
-> **Prototype.** Not affiliated with First Quantum Minerals or Kansanshi Mining PLC.
-> Branding is illustrative only.
+A belt that rips end to end can cost a mine days of production. The usual protection is a person
+walking the belt, or rip-detection loops built into the belt. IRIS is a study of how far a small
+camera system can go using only open tools and public pictures.
 
----
+**Try it: https://iris-belt-monitor.vercel.app** (runs entirely in your browser; the Overview has a short guide, and "Test a picture" analyses your own belt photograph).
 
-## What it does
+![The belt view after a confirmed tear has stopped the belt](docs/img/belt-stopped.png)
 
-- Ingests a video source (mp4 file or rotation of files, webcam, or RTSP stream)
-- Runs a small YOLOv8n model plus a classical OpenCV rip-line detector on each frame
-- Streams annotated frames and structured detections to a React dashboard over WebSocket
-- Escalates alerts through three tiers (visual → alarm → simulated PLC trip)
-- Publishes a Modbus-shaped MQTT message when a Tier-3 alert fires
+> **What this is.** A working demonstration built on public belt-damage pictures, with every result
+> measured on pictures the detector never trained on. It has not been installed on a belt, and it is
+> not connected to any mine or company. The plant, the belts and the PLC in the demo are simulated.
 
-## Stack
+## What is in here
 
-- **Backend:** Python 3.11, FastAPI, OpenCV, Ultralytics YOLOv8n, ONNX Runtime, paho-mqtt
-- **Frontend:** React 18, Vite 5, TypeScript, Tailwind, Zustand, Framer Motion
-- **Model:** fine-tuned YOLOv8n exported to ONNX (`models/iris_yolov8n.onnx`)
-- **Broker:** Mosquitto (optional, local)
+| Folder | What it is | Built with |
+|---|---|---|
+| [`model/`](model) | The detector: data preparation, training, evaluation, export | Python, PyTorch |
+| [`web/`](web) | The operator station: runs the detector in the browser, raises and manages alarms | TypeScript, React, ONNX Runtime Web |
+| [`edge/`](edge) | The service that sits beside the belt: camera, detector, belt stop over Modbus TCP, journal | Python, ONNX Runtime, pymodbus |
 
-## Project layout
+The station and the edge service run the same model file and the same alarm rules. The rules are
+written twice (TypeScript and Python) and both are tested against one shared file of scripted cases,
+[`web/src/engine/fixtures/cases.json`](web/src/engine/fixtures/cases.json), so they cannot drift apart unnoticed.
+
+## Measured results
+
+Measured once, on 347 held-back test pictures. Full tables, method and weak points: [docs/MEASURED.md](docs/MEASURED.md).
+
+| Kind of picture | Damaged pictures that raise an alarm | False alarms on undamaged belt |
+|---|---|---|
+| Test belt filmed from above (lab) | 64 of 67 | 0 of 29 |
+| Mixed photographs and camera stills (field) | 74 of 90 | 0 of 15 |
+| Hand-held photographs at an open-pit mine | 11 of 124 | 0 of 22 |
+| **All** | **149 of 281** | **0 of 66** |
+
+The third row is a failure, and it is reported as one. That source holds 44 photographs in all,
+taken by hand from changing angles; 31 were available for training, and the detector does not carry
+over from them to belts it has never seen. With a camera fixed above the belt, which is the job this
+system is built for, the detector is useful. It raised no false alarm on any undamaged test picture.
+
+Two things keep these numbers honest:
+
+- **The split is by scene.** One source published every photograph as 21 rotated copies, another is
+  consecutive video frames. Splitting picture by picture would put near-copies of the test pictures
+  in the training set. All copies of a scene stay in one part.
+- **Thresholds are chosen on the validation part and then frozen.** The test part is used once.
+
+## The detector
+
+A small centre-point detector written for this project ([`model/iris_model/net.py`](model/iris_model/net.py)):
+a MobileNetV3 backbone from torchvision, a light top-down neck, and three heads that predict where
+a defect's centre is, how big it is, and a sub-cell offset. There are no anchors and no non-maximum
+suppression. The step that turns the maps into boxes is part of the exported file, so the browser,
+the edge service and the evaluation all get finished boxes from one place.
+
+- 11.6 MB as ONNX, 416 x 416 input, about 0.2 s a frame on one laptop processor core in the browser.
+- Four classes: tear, hole, impact, joint. A joint (a mechanical splice or repair patch) is its own
+  class because it is the thing most easily mistaken for damage. It is recorded and never alarms.
+- Everything used is permissively licensed (PyTorch and torchvision, BSD).
+
+## The alarm rules
+
+One picture never raises an alarm. The rules use the vocabulary of ISA-18.2 alarm management:
+
+- An alarm needs the same class of damage in 3 of the last 5 analysed frames.
+- A belt stop needs a tear in 8 of the last 10 frames, at a higher score.
+- The stop is latched. Restarting needs the alarm acknowledged and a written inspection note.
+- An operator can mark an alarm "Not damage" with a reason; that class is then shelved on that belt for 10 minutes.
+- A camera that is lost, dark, blurred or slow puts the belt in NOT MONITORED. The system never shows "healthy" for a belt it cannot see.
+
+## The operator station
+
+The screens follow ISA-101 high-performance HMI practice: calm greys while the plant is normal,
+colour only for alarms, and every priority shown by shape and number as well as colour.
+
+![Overview with three belts running](docs/img/overview.png)
+
+The demo replays held-back test pictures as three camera feeds, and can also use a video file or
+a webcam. Everything runs in the browser; no picture leaves the machine.
 
 ```
-backend/
-  app/
-    main.py        FastAPI app: /health, /config, /mjpeg, /trip, /ws
-    config.py      every tunable, read from IRIS_* environment variables
-    stream.py      video reader (mp4 / webcam / RTSP), reconnects on failure
-    detector.py    YOLOv8 model + classical rip-line detector
-    mjpeg.py       MJPEG preview stream
-    plc.py         simulated PLC trip over MQTT
-    schemas.py     API and WebSocket message shapes
-  requirements.txt
-frontend/          React + Vite dashboard
-data/              sample conveyor clips (sample.mp4, sample1–3.mp4)
-models/            iris_yolov8n.onnx — the fine-tuned model
-.env.example       configuration template
-```
-
-The sample videos are stored with [Git LFS](https://git-lfs.com). Install it
-before cloning (`git lfs install`), or run `git lfs pull` afterwards, to get the
-real files instead of small pointer files.
-
-## Quick start
-
-### 1. Prerequisites
-
-- Python **3.11** (3.12 also works)
-- Node **20 LTS**, npm **10** (frontend only)
-- Git LFS (for the sample videos)
-- Optional: Mosquitto for the PLC-trip demo. The backend runs fine without it —
-  trips are logged instead.
-
-### 2. Configure
-
-```bash
-cp .env.example .env        # Windows: copy .env.example .env
-```
-
-The defaults play `data/sample.mp4` and load `models/iris_yolov8n.onnx`.
-Relative paths are resolved against the repo root, so the backend finds them no
-matter which folder you start it from. Set `IRIS_SOURCE` to `webcam` or `rtsp`
-to use a live camera.
-
-### 3. Backend
-
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate          # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-Open http://localhost:8000/docs for the API. `/health` reports
-`"streaming": true` within a few seconds once a source is available. If the
-source isn't available, the backend still starts, logs a warning and retries
-every `IRIS_STREAM_RECONNECT_SECONDS`.
-
-### 4. Frontend
-
-```bash
-cd frontend
-npm install
+cd web
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173 and sign in with any valid email address and a
-password of at least 6 characters. The login is a prototype screen only: there
-is no user database, and the session is kept in the browser's local storage.
+## The edge service
 
-### 5. MQTT broker (optional)
+Reads a camera or video, runs the detector and the alarm rules, and stops the belt by writing one
+Modbus TCP coil, then reading it back. The stop only counts when the coil reads ON; otherwise it is
+retried on every frame and the failure is written down. Every event goes into an append-only
+journal in which each entry carries the hash of the one before, so a changed or removed entry shows.
 
-```bash
-mosquitto -v
+```
+cd edge
+pip install -r requirements.txt
+python -m iris_edge.sim_plc 5020
+python -m iris_edge --source belt.mp4 --belt CV-101 --model ../web/public/model --plc 127.0.0.1:5020 --journal iris.db
 ```
 
-Tier-3 alerts publish a JSON payload on `iris/plc/trip`, repeating roughly every
-10 seconds while the fault persists. To watch them:
-`mosquitto_sub -t iris/plc/trip -v`. With no broker running (or
-`IRIS_MQTT_ENABLED=false`), trips are still logged by the backend — `POST /trip`
-and the automatic Tier-3 path both fall back to log-only instead of failing.
+See [edge/README.md](edge/README.md).
 
-## How detection works
+## Train it yourself
 
-The detector loads the best model it can find and never fails to start:
+You need a free Roboflow account for the dataset downloads.
 
-1. **Fine-tuned IRIS model** — `models/iris_yolov8n.onnx`, with the classes
-   `rip`, `foreign_object` and `edge_damage`.
-2. **Pretrained COCO YOLOv8n** — if the IRIS model is missing or fails to load.
-   It picks up people, vehicles and tools as stand-ins for foreign objects. The
-   `yolov8n.pt` weights are downloaded automatically on first run; a
-   `yolov8n.onnx` export next to it is used instead if present (about 3× faster
-   on CPU).
-3. **Classical rip-line detector** — always runs alongside the model. It looks
-   for long, dark, near-vertical streaks on the belt and needs no training data.
+- **On a free Colab graphics card (about 50 minutes):** open [`model/IRIS_train.ipynb`](model/IRIS_train.ipynb) in Colab and run all.
+- **Locally:**
 
-`GET /config` reports which model kind is active.
+```
+cd model
+pip install -r requirements.txt
+ROBOFLOW_API_KEY=... python -m iris_model.data
+python -m iris_model.train --out runs
+python -m iris_model.evaluate runs/best.pt
+python -m iris_model.report runs
+```
 
-## Configuration
+The last step publishes the model into the station and rewrites `docs/MEASURED.md` from the measurements.
 
-All settings are `IRIS_*` environment variables, read from `.env` at the repo
-root. See `.env.example` for the full list.
+## Tests
 
-| Setting | Default | Meaning |
-|---|---|---|
-| `IRIS_SOURCE` | `mp4` | `mp4`, `webcam` or `rtsp` |
-| `IRIS_MP4_PATH` | `./data/sample.mp4` | single clip, looped |
-| `IRIS_MP4_PATHS` | *(empty)* | comma-separated clips to rotate through; overrides `IRIS_MP4_PATH` |
-| `IRIS_WEBCAM_INDEX` | `0` | webcam device number |
-| `IRIS_RTSP_URL` | *(empty)* | camera stream URL |
-| `IRIS_MODEL_PATH` | `./models/iris_yolov8n.onnx` | fine-tuned model |
-| `IRIS_CONF_THRESHOLD` | `0.45` (`.env.example`: `0.75`) | minimum detection confidence |
-| `IRIS_IMG_SIZE` | `640` (`.env.example`: `416`) | model input size |
-| `IRIS_TIER1/2/3_FRAMES` | `1` / `5` / `15` (`.env.example`: `1` / `3` / `5`) | consecutive frames before each alert tier |
-| `IRIS_MQTT_ENABLED` | `true` | publish Tier-3 trips over MQTT |
-| `IRIS_FPS_TARGET` | `15` (`.env.example`: `25`) | processing frame rate |
-| `IRIS_STREAM_RECONNECT_SECONDS` | `5` | retry interval when the source is unavailable |
+```
+cd web   && npx vitest run            # alarm rules, detector plumbing, camera health
+cd edge  && python -m pytest tests -q # the same alarm cases, belt stop, journal, service
+cd model && python -m pytest tests -q # box decoding, learning, export
+```
 
-## API
+## What it would take to put this on a real belt
 
-- `GET /health` → `{status, source, clients, mqtt, streaming}`
-- `GET /config` → `{source, model, fallback, conf_threshold, tiers}`
-- `GET /mjpeg` → `multipart/x-mixed-replace` MJPEG preview
-- `POST /trip` → fires a Tier-3 trip manually (logs it, publishes over MQTT if
-  connected, and broadcasts it to connected `/ws` clients) — for demos
-- `WS /ws` → one `status` message on connect, then one `frame` message per
-  processed frame, plus `trip` messages for manually triggered trips
+- Footage from the belt itself, in its own light, including wet belt, night and loaded belt. None of that is in the public pictures.
+- A fixed, lit camera position at a point where the belt runs empty, such as the return side.
+- A real encoder input for position, and a stop circuit designed with the site's control engineers. A camera should add to the existing protection, not replace it.
+- A trial period in which alarms are logged and reviewed before the stop is connected.
 
-## Demo script (60 seconds)
+## Data and credits
 
-1. App is running, dashboard shows the live belt feed with a green "LIVE" dot.
-2. Introduce a rip (tape on the screen, or play the rip clip). Within ~1 s a red
-   alert card animates in: **RIP DETECTED — conf 0.9x**.
-3. Point out the confidence timeline spike and the detection count increment.
-4. Drop a spanner/tool in front of the camera: **FOREIGN OBJECT — metal tool**.
-5. Press **Simulate PLC Trip** (calls `POST /trip`) and watch the MQTT payload arrive.
-6. Close: "6 MB model, $249 edge device, cameras the mine already owns."
-
-## License note
-
-Ultralytics YOLOv8 is AGPL-3.0. Fine for this prototype. Commercial deployment
-requires either open-sourcing the stack or an Ultralytics license.
+The pictures come from three public datasets on Roboflow Universe, all under CC BY 4.0:
+[conveyor-belt-damage](https://universe.roboflow.com/sample-wy2mp/conveyor-belt-damage),
+[conveyor-belt-damage-ucjlj](https://universe.roboflow.com/test-yfiry/conveyor-belt-damage-ucjlj) and
+[conveyor-belt-tear](https://universe.roboflow.com/samruddhi-uxs8x/conveyor-belt-tear).
+The demo feeds in `web/public/feed` are test pictures from those sets.

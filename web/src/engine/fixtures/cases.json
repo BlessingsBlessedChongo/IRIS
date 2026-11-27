@@ -1,0 +1,218 @@
+{
+  "about": "Scripted frame sequences for the IRIS alarm engine. Format is documented at the top of src/engine/cases.test.ts. Any port of the engine must produce the same events.",
+  "config": {
+    "lengthM": 420,
+    "speedMs": 3.2,
+    "thresholds": { "tear": 0.3, "hole": 0.3, "impact": 0.3, "joint": 0.3 },
+    "confirmHits": 3,
+    "confirmWindow": 5,
+    "tripHits": 8,
+    "tripWindow": 10,
+    "tripScoreFloor": 0.5,
+    "clearFrames": 10,
+    "jointGapFrames": 5,
+    "healthFrames": 3,
+    "shelveMs": 600000,
+    "cameraLostMs": 3000,
+    "darkFloor": 0.12,
+    "sharpFloor": 12,
+    "slowMs": 2000
+  },
+  "defaults": {
+    "dtMs": 250,
+    "camera": { "ok": true, "brightness": 0.45, "sharpness": 300 }
+  },
+  "cases": [
+    {
+      "name": "one stray frame raises nothing",
+      "steps": [
+        { "repeat": 4 },
+        { "repeat": 1, "detections": [{ "cls": "tear", "score": 0.95, "box": [0.7, 0.2, 0.9, 0.8] }] },
+        { "repeat": 10 }
+      ],
+      "expect": [],
+      "final": { "belt": "RUNNING", "alarms": [] }
+    },
+    {
+      "name": "hole in 3 of 5 frames raises a priority 2 alarm, 10 clear frames return it to normal unacknowledged",
+      "steps": [
+        { "repeat": 1, "detections": [{ "cls": "hole", "score": 0.8, "box": [0.4, 0.4, 0.6, 0.6] }] },
+        { "repeat": 1 },
+        { "repeat": 1, "detections": [{ "cls": "hole", "score": 0.8, "box": [0.4, 0.4, 0.6, 0.6] }] },
+        { "repeat": 1 },
+        { "repeat": 1, "detections": [{ "cls": "hole", "score": 0.8, "box": [0.4, 0.4, 0.6, 0.6] }] },
+        { "repeat": 10 }
+      ],
+      "expect": [
+        { "frame": 4, "type": "alarm-raised", "key": "hole", "priority": 2, "again": false },
+        { "frame": 14, "type": "alarm-cleared", "key": "hole", "state": "UNACK_CLEARED" }
+      ],
+      "final": { "belt": "RUNNING", "alarms": [{ "key": "hole", "state": "UNACK_CLEARED" }] }
+    },
+    {
+      "name": "a joint is logged once per pass and never alarms",
+      "steps": [
+        { "repeat": 12, "detections": [{ "cls": "joint", "score": 0.95, "box": [0.1, 0.0, 0.9, 0.3] }] },
+        { "repeat": 5 },
+        { "repeat": 3, "detections": [{ "cls": "joint", "score": 0.95, "box": [0.1, 0.0, 0.9, 0.3] }] }
+      ],
+      "expect": [
+        { "frame": 0, "type": "joint" },
+        { "frame": 17, "type": "joint" }
+      ],
+      "final": { "belt": "RUNNING", "alarms": [] }
+    },
+    {
+      "name": "a tear in 8 of 10 frames trips the belt",
+      "steps": [
+        { "repeat": 10, "detections": [{ "cls": "tear", "score": 0.9, "box": [0.7, 0.1, 0.9, 0.9] }] }
+      ],
+      "expect": [
+        { "frame": 2, "type": "alarm-raised", "key": "tear", "priority": 1 },
+        { "frame": 7, "type": "trip", "key": "tear" }
+      ],
+      "final": { "belt": "STOPPED", "alarms": [{ "key": "tear", "state": "UNACK_ACTIVE" }] }
+    },
+    {
+      "name": "a weak tear alarms but does not trip until the score reaches the floor",
+      "steps": [
+        { "repeat": 12, "detections": [{ "cls": "tear", "score": 0.42, "box": [0.1, 0.1, 0.2, 0.9] }] },
+        { "repeat": 1, "detections": [{ "cls": "tear", "score": 0.8, "box": [0.1, 0.1, 0.2, 0.9] }] }
+      ],
+      "expect": [
+        { "frame": 2, "type": "alarm-raised", "key": "tear" },
+        { "frame": 12, "type": "trip", "key": "tear" }
+      ],
+      "final": { "belt": "STOPPED", "alarms": [{ "key": "tear", "state": "UNACK_ACTIVE" }] }
+    },
+    {
+      "name": "a per-class threshold from model.json is respected",
+      "thresholds": { "tear": 0.6 },
+      "steps": [
+        { "repeat": 10, "detections": [{ "cls": "tear", "score": 0.55, "box": [0.4, 0.1, 0.6, 0.9] }] },
+        { "repeat": 3, "detections": [{ "cls": "tear", "score": 0.7, "box": [0.4, 0.1, 0.6, 0.9] }] }
+      ],
+      "expect": [
+        { "frame": 12, "type": "alarm-raised", "key": "tear" }
+      ],
+      "final": { "belt": "RUNNING", "alarms": [{ "key": "tear", "state": "UNACK_ACTIVE" }] }
+    },
+    {
+      "name": "an acknowledged alarm that returns to normal is closed",
+      "steps": [
+        { "repeat": 3, "detections": [{ "cls": "impact", "score": 0.7, "box": [0.4, 0.4, 0.6, 0.6] }] },
+        { "action": "acknowledge", "key": "impact", "operator": "N. Banda" },
+        { "repeat": 10 }
+      ],
+      "expect": [
+        { "frame": 2, "type": "alarm-raised", "key": "impact", "priority": 2 },
+        { "frame": 2, "type": "acknowledged", "key": "impact", "operator": "N. Banda" },
+        { "frame": 12, "type": "alarm-cleared", "key": "impact", "state": "CLEARED" }
+      ],
+      "final": { "belt": "RUNNING", "alarms": [{ "key": "impact", "state": "CLEARED" }] }
+    },
+    {
+      "name": "a trip can only be reset after the acknowledgement and a note",
+      "steps": [
+        { "repeat": 8, "detections": [{ "cls": "tear", "score": 0.9, "box": [0.7, 0.1, 0.9, 0.9] }] },
+        { "action": "reset", "operator": "N. Banda", "note": "Belt inspected and patched", "expectError": true },
+        { "action": "acknowledge", "key": "tear", "operator": "N. Banda" },
+        { "action": "reset", "operator": "N. Banda", "note": "ok", "expectError": true },
+        { "action": "reset", "operator": "N. Banda", "note": "Belt inspected and patched" },
+        { "repeat": 10 }
+      ],
+      "expect": [
+        { "frame": 2, "type": "alarm-raised", "key": "tear" },
+        { "frame": 7, "type": "trip", "key": "tear" },
+        { "frame": 7, "type": "acknowledged", "key": "tear" },
+        { "frame": 7, "type": "reset", "operator": "N. Banda" },
+        { "frame": 17, "type": "alarm-cleared", "key": "tear", "state": "CLEARED" }
+      ],
+      "final": { "belt": "RUNNING", "alarms": [{ "key": "tear", "state": "CLEARED" }] }
+    },
+    {
+      "name": "not damage shelves the class for 10 minutes, then alarms come back",
+      "steps": [
+        { "repeat": 3, "detections": [{ "cls": "hole", "score": 0.8, "box": [0.4, 0.4, 0.6, 0.6] }] },
+        { "action": "not-damage", "key": "hole", "operator": "N. Banda", "reason": "shadow" },
+        { "repeat": 6, "detections": [{ "cls": "hole", "score": 0.8, "box": [0.4, 0.4, 0.6, 0.6] }] },
+        { "waitMs": 600000 },
+        { "repeat": 3, "detections": [{ "cls": "hole", "score": 0.8, "box": [0.4, 0.4, 0.6, 0.6] }] }
+      ],
+      "expect": [
+        { "frame": 2, "type": "alarm-raised", "key": "hole" },
+        { "frame": 2, "type": "not-damage", "key": "hole", "reason": "shadow" },
+        { "frame": 9, "type": "shelf-expired", "key": "hole" },
+        { "frame": 11, "type": "alarm-raised", "key": "hole", "again": false }
+      ],
+      "final": {
+        "belt": "RUNNING",
+        "alarms": [
+          { "key": "hole", "state": "CLEARED" },
+          { "key": "hole", "state": "UNACK_ACTIVE" }
+        ]
+      }
+    },
+    {
+      "name": "a dark view raises a camera fault and its frames confirm nothing; 3 s without a picture is signal lost",
+      "steps": [
+        { "repeat": 2 },
+        {
+          "repeat": 3,
+          "camera": { "ok": true, "brightness": 0.02, "sharpness": 0 },
+          "detections": [{ "cls": "tear", "score": 0.9, "box": [0.7, 0.1, 0.9, 0.9] }]
+        },
+        { "repeat": 3 },
+        { "repeat": 4, "dtMs": 1000, "camera": { "ok": false, "brightness": 0, "sharpness": 0 } },
+        { "repeat": 1 }
+      ],
+      "expect": [
+        { "frame": 4, "type": "alarm-raised", "key": "camera-dark", "priority": 3 },
+        { "frame": 7, "type": "alarm-cleared", "key": "camera-dark", "state": "UNACK_CLEARED" },
+        { "frame": 11, "type": "alarm-raised", "key": "camera-lost", "priority": 3 },
+        { "frame": 12, "type": "alarm-cleared", "key": "camera-lost", "state": "UNACK_CLEARED" }
+      ],
+      "final": {
+        "belt": "RUNNING",
+        "alarms": [
+          { "key": "camera-dark", "state": "UNACK_CLEARED" },
+          { "key": "camera-lost", "state": "UNACK_CLEARED" }
+        ]
+      }
+    },
+    {
+      "name": "an unacknowledged alarm that comes back is the same alarm again",
+      "steps": [
+        { "repeat": 3, "detections": [{ "cls": "tear", "score": 0.9, "box": [0.7, 0.1, 0.9, 0.9] }] },
+        { "repeat": 10 },
+        { "repeat": 3, "detections": [{ "cls": "tear", "score": 0.9, "box": [0.7, 0.1, 0.9, 0.9] }] },
+        { "action": "acknowledge", "key": "tear", "operator": "N. Banda" }
+      ],
+      "expect": [
+        { "frame": 2, "type": "alarm-raised", "key": "tear", "again": false },
+        { "frame": 12, "type": "alarm-cleared", "key": "tear", "state": "UNACK_CLEARED" },
+        { "frame": 15, "type": "alarm-raised", "key": "tear", "again": true },
+        { "frame": 15, "type": "acknowledged", "key": "tear" }
+      ],
+      "final": { "belt": "RUNNING", "alarms": [{ "key": "tear", "state": "ACK_ACTIVE" }] }
+    },
+    {
+      "name": "a blurred camera cannot clear an alarm",
+      "steps": [
+        { "repeat": 3, "detections": [{ "cls": "tear", "score": 0.9, "box": [0.7, 0.1, 0.9, 0.9] }] },
+        { "repeat": 12, "camera": { "ok": true, "brightness": 0.45, "sharpness": 2 } }
+      ],
+      "expect": [
+        { "frame": 2, "type": "alarm-raised", "key": "tear" },
+        { "frame": 5, "type": "alarm-raised", "key": "camera-blurred", "priority": 3 }
+      ],
+      "final": {
+        "belt": "RUNNING",
+        "alarms": [
+          { "key": "tear", "state": "UNACK_ACTIVE" },
+          { "key": "camera-blurred", "state": "UNACK_ACTIVE" }
+        ]
+      }
+    }
+  ]
+}

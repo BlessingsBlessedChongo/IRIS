@@ -1,0 +1,75 @@
+/* The shift report on paper: black on white, the journal only. */
+@media print {
+  :root,
+  :root[data-theme='dark'],
+  :root:not([data-theme='light']) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --panel: #ffffff;
+    --panel-2: #ffffff;
+    --line: #9a9a9a;
+    --line-strong: #555555;
+    --text: #000000;
+    --text-2: #333333;
+    --text-3: #444444;
+    --mark-line: #000000;
+  }
+
+  html {
+    font-size: 11pt;
+  }
+
+  .app {
+    display: block;
+    height: auto;
+  }
+
+  .app__head,
+  .rail,
+  .filters,
+  .demo,
+  .dialog,
+  .btn {
+    display: none !important;
+  }
+
+  .main {
+    overflow: visible;
+    padding: 0;
+  }
+
+  .print-only {
+    display: block;
+    padding-bottom: 6pt;
+    border-bottom: 1pt solid #000000;
+    font-weight: 600;
+  }
+
+  .table {
+    border: 0;
+  }
+
+  .table__head {
+    display: grid !important;
+  }
+
+  .table__row {
+    min-height: 0;
+    padding: 3pt 0;
+    break-inside: avoid;
+  }
+
+  .journal-table .table__row,
+  .journal-table .table__head {
+    grid-template-columns: 62pt 52pt 110pt minmax(0, 1fr) 80pt !important;
+  }
+
+  .journal-table__msg,
+  .journal-table .table__row > [data-label='By'] {
+    grid-column: auto !important;
+  }
+
+  .blink {
+    animation: none;
+  }
+}

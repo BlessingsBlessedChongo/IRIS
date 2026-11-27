@@ -1,0 +1,105 @@
+{
+  "file": "iris.onnx",
+  "input": {
+    "name": "image",
+    "size": 416,
+    "layout": "NCHW",
+    "colour": "RGB",
+    "range": "0..1"
+  },
+  "output": {
+    "name": "detections",
+    "rows": 40,
+    "columns": [
+      "x1",
+      "y1",
+      "x2",
+      "y2",
+      "score",
+      "class"
+    ]
+  },
+  "classes": [
+    "tear",
+    "hole",
+    "impact",
+    "joint"
+  ],
+  "thresholds": {
+    "tear": 0.315,
+    "hole": 0.493,
+    "impact": 0.375,
+    "joint": 0.369
+  },
+  "alarm": [
+    "tear",
+    "hole",
+    "impact"
+  ],
+  "measured": {
+    "on": "held-back test pictures",
+    "pictures": 347,
+    "map50": 0.4226,
+    "classes": {
+      "tear": {
+        "labelled": 480,
+        "found": 186,
+        "missed": 294,
+        "wrong": 66,
+        "ap50": 0.4162
+      },
+      "hole": {
+        "labelled": 125,
+        "found": 110,
+        "missed": 15,
+        "wrong": 3,
+        "ap50": 0.9532
+      },
+      "impact": {
+        "labelled": 20,
+        "found": 0,
+        "missed": 20,
+        "wrong": 0,
+        "ap50": 0.0
+      },
+      "joint": {
+        "labelled": 167,
+        "found": 53,
+        "missed": 114,
+        "wrong": 37,
+        "ap50": 0.3209
+      }
+    },
+    "damaged_pictures": 281,
+    "alarms_raised": 149,
+    "undamaged_pictures": 66,
+    "false_alarms": 0,
+    "sources": {
+      "field": {
+        "pictures": 105,
+        "scenes": 97,
+        "damaged": 90,
+        "alarm_raised": 74,
+        "undamaged": 15,
+        "false_alarm": 0
+      },
+      "lab": {
+        "pictures": 96,
+        "scenes": 4,
+        "damaged": 67,
+        "alarm_raised": 64,
+        "undamaged": 29,
+        "false_alarm": 0
+      },
+      "mine": {
+        "pictures": 146,
+        "scenes": 7,
+        "damaged": 124,
+        "alarm_raised": 11,
+        "undamaged": 22,
+        "false_alarm": 0
+      }
+    },
+    "cpu_ms_per_frame": 202.2
+  }
+}

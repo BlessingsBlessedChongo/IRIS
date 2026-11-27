@@ -17,3 +17,9 @@ backend/yolov8n.pt
 .idea/
 .DS_Store
 Thumbs.db
+
+# Datasets and training runs (downloaded or produced by model/ scripts)
+model/raw/
+model/data/
+model/runs/
+.pytest_cache/

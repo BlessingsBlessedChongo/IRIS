@@ -1,0 +1,831 @@
+{
+ "classes": [
+  "tear",
+  "hole",
+  "impact",
+  "joint"
+ ],
+ "note": "Held-back test pictures from three public datasets (CC BY 4.0).",
+ "sources": {
+  "mine": {
+   "url": "https://universe.roboflow.com/sample-wy2mp/conveyor-belt-damage",
+   "about": "Belts at an open-pit mine, photographed from the walkway.",
+   "licence": "CC BY 4.0"
+  },
+  "lab": {
+   "url": "https://universe.roboflow.com/test-yfiry/conveyor-belt-damage-ucjlj",
+   "about": "A test belt filmed from above, with cut holes, tears and a mechanical joint.",
+   "licence": "CC BY 4.0"
+  },
+  "field": {
+   "url": "https://universe.roboflow.com/samruddhi-uxs8x/conveyor-belt-tear",
+   "about": "Mixed photographs and camera stills of torn and undamaged belts.",
+   "licence": "CC BY 4.0"
+  }
+ },
+ "belts": [
+  {
+   "id": "CV-101",
+   "name": "Primary crusher discharge",
+   "source": "field",
+   "lengthM": 420,
+   "speedMs": 3.2,
+   "widthMm": 1800,
+   "frames": [
+    {
+     "file": "CV-101/00.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": false,
+     "labels": []
+    },
+    {
+     "file": "CV-101/01.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": false,
+     "labels": []
+    },
+    {
+     "file": "CV-101/02.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": false,
+     "labels": []
+    },
+    {
+     "file": "CV-101/03.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": false,
+     "labels": []
+    },
+    {
+     "file": "CV-101/04.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": false,
+     "labels": []
+    },
+    {
+     "file": "CV-101/05.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        293,
+        108,
+        304,
+        576
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-101/06.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        295,
+        120,
+        308,
+        576
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-101/07.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        434,
+        189,
+        456,
+        266
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-101/08.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        297,
+        130,
+        309,
+        576
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-101/09.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        290,
+        142,
+        305,
+        576
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CV-204",
+   "name": "Mill feed",
+   "source": "field",
+   "lengthM": 260,
+   "speedMs": 2.4,
+   "widthMm": 1200,
+   "frames": [
+    {
+     "file": "CV-204/00.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": false,
+     "labels": []
+    },
+    {
+     "file": "CV-204/01.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        455,
+        181,
+        532,
+        448
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-204/02.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        247,
+        256,
+        266,
+        422
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        453,
+        172,
+        537,
+        474
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-204/03.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        325,
+        351,
+        331,
+        560
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        323,
+        150,
+        326,
+        280
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        390,
+        197,
+        409,
+        348
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-204/04.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        448,
+        165,
+        543,
+        497
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-204/05.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        453,
+        176,
+        544,
+        492
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-204/06.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        312,
+        314,
+        322,
+        558
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-204/07.jpg",
+     "width": 640,
+     "height": 640,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        317,
+        143,
+        328,
+        560
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "CV-310",
+   "name": "Test rig, splice bay",
+   "source": "lab",
+   "lengthM": 36,
+   "speedMs": 1.1,
+   "widthMm": 800,
+   "frames": [
+    {
+     "file": "CV-310/00.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": false,
+     "labels": [
+      {
+       "class": "joint",
+       "box": [
+        377,
+        0,
+        469.5,
+        512
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/01.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": false,
+     "labels": [
+      {
+       "class": "joint",
+       "box": [
+        127,
+        0,
+        233.5,
+        512
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/02.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": false,
+     "labels": [
+      {
+       "class": "joint",
+       "box": [
+        42,
+        0,
+        134.5,
+        512
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/03.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": false,
+     "labels": [
+      {
+       "class": "joint",
+       "box": [
+        254,
+        0,
+        369.5,
+        512
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/04.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": false,
+     "labels": [
+      {
+       "class": "joint",
+       "box": [
+        24,
+        0,
+        120.5,
+        512
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/05.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": false,
+     "labels": [
+      {
+       "class": "joint",
+       "box": [
+        225,
+        0,
+        336.5,
+        512
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/06.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        334,
+        0,
+        512,
+        10
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        342,
+        308,
+        472.5,
+        323
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        0,
+        442,
+        227,
+        471
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        87,
+        331,
+        111.5,
+        356
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        169,
+        163,
+        223.5,
+        221
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/07.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        0,
+        462,
+        294,
+        487
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        211,
+        29,
+        512,
+        46
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        303,
+        164,
+        355,
+        216.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        157,
+        24,
+        172.5,
+        44
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        0,
+        164,
+        61.5,
+        186
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/08.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "hole",
+       "box": [
+        11,
+        192,
+        55.5,
+        241.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        302,
+        299,
+        357.5,
+        353
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        121,
+        333,
+        144.5,
+        356.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        480,
+        473,
+        490,
+        488.5
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        7,
+        460,
+        435.5,
+        489
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        370,
+        32,
+        512,
+        53.5
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/09.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        366,
+        299,
+        494,
+        319
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        321,
+        170,
+        341.5,
+        195
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        41,
+        152,
+        67,
+        179.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        198,
+        33,
+        213.5,
+        54.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        442,
+        63,
+        473,
+        105.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        445,
+        0,
+        470.5,
+        14
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        125,
+        261,
+        169,
+        308.5
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        0,
+        28,
+        184,
+        48
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/10.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "hole",
+       "box": [
+        250,
+        330,
+        277,
+        355.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        405,
+        457,
+        419.5,
+        473
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        335,
+        197,
+        380.5,
+        248.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        37,
+        301,
+        92.5,
+        354
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        0,
+        458,
+        392,
+        487
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/11.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "tear",
+       "box": [
+        18,
+        299,
+        146,
+        319
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        170,
+        170,
+        190.5,
+        195
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        445,
+        152,
+        471,
+        179.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        299,
+        33,
+        314.5,
+        54.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        39,
+        63,
+        70,
+        105.5
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        41,
+        0,
+        66.5,
+        14
+       ]
+      },
+      {
+       "class": "hole",
+       "box": [
+        343,
+        261,
+        387,
+        308.5
+       ]
+      },
+      {
+       "class": "tear",
+       "box": [
+        328,
+        28,
+        512,
+        48
+       ]
+      }
+     ]
+    },
+    {
+     "file": "CV-310/12.jpg",
+     "width": 512,
+     "height": 512,
+     "damaged": true,
+     "labels": [
+      {
+       "class": "hole",
+       "box": [
+        191,
+        276,
+        245,
+        329
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
