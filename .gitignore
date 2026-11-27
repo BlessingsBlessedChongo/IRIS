@@ -23,3 +23,10 @@ model/raw/
 model/data/
 model/runs/
 .pytest_cache/
+
+# Film working files (the scripts are kept; the film itself is in web/public/video)
+docs/video-source/audio/
+docs/video-source/clips/
+docs/video-source/music.wav
+docs/video-source/meet-iris.mp4
+docs/video-source/scenes.json

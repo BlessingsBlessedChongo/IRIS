@@ -740,3 +740,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.film {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line-strong);
+  background: var(--frame);
+}

@@ -75,6 +75,11 @@ export function SignIn() {
           Start shift
         </button>
         <p className="dim small">Demo station. Nothing leaves this browser.</p>
+        <p className="small">
+          <a href={`${import.meta.env.BASE_URL}video/meet-iris.mp4`} target="_blank" rel="noreferrer noopener">
+            Watch a 90-second film of the station
+          </a>
+        </p>
       </form>
     </main>
   )

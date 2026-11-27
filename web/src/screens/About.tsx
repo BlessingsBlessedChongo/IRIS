@@ -47,6 +47,14 @@ export function About() {
       </div>
 
       <section className="panel prose">
+        <h2>Watch the film</h2>
+        <p>A minute and a half: a tear passes the camera, the belt stops, and the operator restarts it.</p>
+        <video className="film" controls preload="none" poster={`${import.meta.env.BASE_URL}video/meet-iris.jpg`}>
+          <source src={`${import.meta.env.BASE_URL}video/meet-iris.mp4`} type="video/mp4" />
+        </video>
+      </section>
+
+      <section className="panel prose">
         <h2>What it is</h2>
         <p>
           IRIS watches a conveyor belt through a camera and looks for damage: a tear running along the belt, a hole, or impact

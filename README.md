@@ -12,6 +12,8 @@ camera system can go using only open tools and public pictures.
 
 ![The belt view after a confirmed tear has stopped the belt](docs/img/belt-stopped.png)
 
+A 90-second narrated film of the station: [watch it](https://iris-belt-monitor.vercel.app/video/meet-iris.mp4) (the scripts that made it are in [`docs/video-source`](docs/video-source)).
+
 > **What this is.** A working demonstration built on public belt-damage pictures, with every result
 > measured on pictures the detector never trained on. It has not been installed on a belt, and it is
 > not connected to any mine or company. The plant, the belts and the PLC in the demo are simulated.
